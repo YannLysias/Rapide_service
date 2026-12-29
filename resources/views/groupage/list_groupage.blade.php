@@ -68,7 +68,7 @@
                                                         data-bs-target="#groupage{{ $groupage->id }}"
                                                         aria-expanded="false"
                                                         style="cursor: pointer; background-color:#f8f9fa;">
-                                                        
+
                                                         <th>{{ $groupages->firstItem() + $index }}</th>
                                                         <td>{{ $groupage->code_groupage }}</td>
                                                         <td>
@@ -85,7 +85,16 @@
                                                             <ul class="dropdown-menu">
                                                                 <li><a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#groupageModal{{ $groupage->id }}"><i class="la la-eye"></i> Voir les détails</a></li>
                                                                 <li>
-                                                                    <button class="dropdown-item ouvrir-edit-modal" data-id="{{ $groupage->id }}" data-code="{{ $groupage->code_groupage }}" data-bs-toggle="modal" data-bs-target="#editGroupageModal" type="button"><i class="la la-edit"></i> Modifier</button>
+                                                                    <button class="dropdown-item ouvrir-edit-modal"
+                                                                        data-id="{{ $groupage->id }}"
+                                                                        data-code="{{ $groupage->code_groupage }}"
+                                                                        data-vol="{{ $groupage->vol }}"
+                                                                        data-statut="{{ $groupage->statut }}"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#editGroupageModal"
+                                                                        type="button">
+                                                                        <i class="la la-edit"></i> Modifier
+                                                                    </button>
                                                                 </li>
                                                             </ul>
                                                         </td>
@@ -172,37 +181,55 @@
 <div class="modal fade" id="editGroupageModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
+
             <form id="form-edit-groupage" action="" method="POST">
                 @csrf
                 @method('PUT')
+
                 <div class="modal-header">
-                    <h5 class="modal-title">Modifier le groupage N°<span id="modalGroupageCode"></span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title">
+                        Modifier le groupage N°<span id="modalGroupageCode"></span>
+                    </h5>
+
+                    <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
                 </div>
 
                 <div class="modal-body">
-                    <div id="vol" class="mb-3">
-                        <label for="vol" class="form-label">Nom de vol</label>
-                        <input type="text" name="vol" value="{{ $groupage->vol }}" class="form-control" placeholder="Nom de vol">
+
+                    <div class="mb-3">
+                        <label for="edit_vol" class="form-label">Nom de vol</label>
+
+                        <input type="text"
+                            name="vol"
+                            id="edit_vol"
+                            class="form-control"
+                            placeholder="Nom de vol">
                     </div>
 
                     <div class="mb-3">
-                        <label for="statut" class="form-label">Statut</label>
-                        <select name="statut" id="statut" class="form-control" required>
+                        <label for="edit_statut" class="form-label">Statut</label>
+
+                        <select name="statut" id="edit_statut" class="form-control">
                             <option value="">Sélectionner un statut</option>
                             <option value="en_cours">En cours</option>
-                            <option value="arrivé">arrivé</option>
+                            <option value="arrivé">Arrivé</option>
                         </select>
                     </div>
+
                 </div>
+
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success">Enregistrer</button>  
+                    <button type="submit" class="btn btn-success">
+                        Enregistrer
+                    </button>
                 </div>
+
             </form>
+
         </div>
     </div>
 </div>
-
 
 <!-- Modal Ajout Colis -->
 <div class="modal fade" id="ajouterColisModal" tabindex="-1">
@@ -316,11 +343,13 @@
 
 <script>
     $(document).ready(function() {
-        $('#ajouterColisModal{{ $groupage->id }} .select2').select2({
-            dropdownParent: $('#ajouterColisModal{{ $groupage->id }}'),
+
+        $('#ajouterColisModal .select2').select2({
+            dropdownParent: $('#ajouterColisModal'),
             placeholder: "Sélectionner un ou plusieurs colis",
             width: '100%'
         });
+
     });
 </script>
 
@@ -349,31 +378,37 @@
 </script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+   document.addEventListener('DOMContentLoaded', function () {
 
-        var editModal = document.getElementById('editGroupageModal');
+    var editModal = document.getElementById('editGroupageModal');
 
-        editModal.addEventListener('show.bs.modal', function (event) {
+    editModal.addEventListener('show.bs.modal', function (event) {
 
-            var button = event.relatedTarget;
+        var button = event.relatedTarget;
 
-            if (!button) return;
+        if (!button) return;
 
-            var groupageId = button.dataset.id;
-            var groupageCode = button.dataset.code;
+        var groupageId = button.dataset.id;
+        var groupageCode = button.dataset.code;
+        var groupageVol = button.dataset.vol;
+        var groupageStatut = button.dataset.statut;
 
-            console.log("ID sélectionné:", groupageId);
+        // Modifier l'action du formulaire
+        var form = editModal.querySelector('form');
 
-            // Modifier action du formulaire
-            var form = editModal.querySelector('form');
-            form.action = "/groupage/" + groupageId + "/update-statut";
+        form.action = "/groupage/" + groupageId + "/update-statut";
 
-            // Modifier le titre
-            document.getElementById("modalGroupageCode").textContent = groupageCode;
+        // Afficher le numéro du groupage
+        document.getElementById("modalGroupageCode").textContent = groupageCode;
 
-        });
+        // Remplir les champs
+        document.getElementById("edit_vol").value = groupageVol || '';
+
+        document.getElementById("edit_statut").value = groupageStatut || '';
 
     });
+
+});
 </script>
 
 <script>

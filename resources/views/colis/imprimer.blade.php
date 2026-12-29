@@ -2,184 +2,130 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reçu d'Expédition - Rapide Service</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body {
-            padding: 20px;
-            font-size: 13px;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font: 14px/1.5 "Segoe UI", Roboto, Arial, sans-serif; color: #14213d; background: #eef0f4; padding: 20px; }
+        .recu { max-width: 760px; margin: auto; background: #fff; padding: 32px; border-top: 8px solid #c8102e; }
+        header { display: flex; align-items: center; gap: 18px; padding-bottom: 16px; border-bottom: 2px solid #14213d; }
+        .logo { width: 80px; height: auto; }
+        h1 { font-size: 20px; }
+        h2 { font-size: 15px; background: #eef0f4; border-left: 4px solid #c8102e; padding: 6px 10px; margin: 22px 0 8px; }
+        .champs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+        .champ { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #e3e6ec; min-width: 0; }
+        .champ span { color: #5c6475; }
+        .champ strong { text-align: right; overflow-wrap: anywhere; }
+        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; text-align: center; }
+        .ligne { border-top: 1px solid #14213d; margin-top: 52px; padding-top: 5px; font-size: 12px; }
+        .date { text-align: right; margin-top: 10px; font-size: 12px; color: #5c6475; }
+        footer { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; padding-top: 14px; border-top: 2px solid #14213d; font-size: 12px; overflow-wrap: anywhere; }
+        h3 { font-size: 14px; color: #c8102e; margin-bottom: 4px; }
+        .actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+        .btn { font: inherit; padding: 10px 24px; border: 1px solid #14213d; border-radius: 6px; background: #fff; color: #14213d; text-decoration: none; cursor: pointer; }
+        .btn-primary { background: #14213d; color: #fff; }
+
+        @media screen and (max-width: 600px) {
+            body { padding: 0; }
+            .recu { padding: 18px; }
+            .champs, footer { grid-template-columns: 1fr; }
+            .signatures { gap: 20px; }
         }
 
+        @page { size: A4; margin: 10mm; }
         @media print {
-            .no-print {
-                display: none;
-            }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { background: #fff; padding: 0; font-size: 12px; }
+            .recu { max-width: none; padding: 0; border: 0; }
+            .no-print { display: none; }
         }
-        @media print {
-            .signature-zone {
-                margin-top: 80px;
-            }
-        }
-
-        .logo {
-            width: 80px;
-            height: auto;
-        }
-
-        .section-title {
-            font-weight: bold;
-            text-transform: uppercase;
-            border-bottom: 2px solid #000;
-            margin-top: 30px;
-            margin-bottom: 15px;
-            padding-bottom: 5px;
-        }
-
-        .info-pair {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .info-pair .label {
-            font-weight: bold;
-            width: 48%;
-        }
-
-        .signature-zone {
-            margin-top: 40px;
-        }
-
-        .signature-line {
-            border-top: 1px solid #000;
-            width: 70%;
-            margin: 0 auto;
-            padding-top: 5px;
-            font-size: 12px;
-        }
-        
     </style>
 </head>
 <body>
 
-    <div class="text-center mb-4">
+<div class="recu">
+    <header>
         <img src="{{ asset('Authentification/img/Rapide service.jpg') }}" alt="Logo" class="logo">
-        <h4 class="mt-2">Fiche d'expédition - Colis N° {{ $colis->code_colis }}</h4>
+        <h1>Fiche d'expédition - Colis N° {{ $colis->code_colis }}</h1>
+    </header>
+
+    <h2>Informations générales</h2>
+    <div class="champs">
+        <div class="champ"><span>Poids</span><strong>{{ $colis->poid }} kg</strong></div>
+        <div class="champ"><span>Type</span><strong>{{ $colis->type }}</strong></div>
+        <div class="champ"><span>Prix pour 1 kg</span><strong>{{ number_format($colis->prix_kilo, 0, ',', ' ') }} $</strong></div>
+        <div class="champ"><span>Montant</span><strong>{{ number_format($colis->montant, 0, ',', ' ') }} $</strong></div>
+        <div class="champ"><span>Paiement</span><strong>{{ ucfirst($colis->paiement) }}</strong></div>
+        <div class="champ"><span>Statut</span><strong>{{ ucfirst(str_replace('_', ' ', $colis->statut)) }}</strong></div>
+        @if($colis->paiement === 'partiel')
+            <div class="champ"><span>Montant payé</span><strong>{{ number_format($colis->montant_avance, 0, ',', ' ') }} $</strong></div>
+            <div class="champ"><span>Reste à payer</span><strong>{{ number_format($colis->montant - $colis->montant_avance, 0, ',', ' ') }} $</strong></div>
+        @endif
+        <div class="champ"><span>Date</span><strong>{{ $colis->created_at->format('d/m/Y') }}</strong></div>
     </div>
 
-    {{-- Section Informations générales --}}
-    <div class="section-title">Informations Générales</div>
-    <div class="info-pair">
-        <div class="label">Poids : {{ $colis->poid }} kg | pour 1kg = {{ number_format($colis->prix_kilo, 0, ',', ' ') }} $</div>
-        <div class="label">Type : {{ $colis->type }}</div>
-
-    </div>
-    <div class="info-pair">
-        <div class="label">Montant : {{ number_format($colis->montant, 0, ',', ' ') }} $</div>
-        <div class="label">Paiement : {{ ucfirst($colis->paiement) }}</div>
-    </div>
-    @if($colis->paiement === 'partiel')
-        <div class="info-pair">
-            <div class="label">Montant payé : {{ number_format($colis->montant_avance, 0, ',', ' ') }} $</div>
-            <div class="label">Reste à payer : {{ number_format($colis->montant - $colis->montant_avance, 0, ',', ' ') }} $</div>
-        </div>
-    @endif
-    <div class="info-pair">
-        <div class="label">Date : {{ $colis->created_at->format('d/m/Y') }}</div>
-        <div class="label">Statut : {{ ucfirst(str_replace('_', ' ', $colis->statut)) }}</div>
+    <h2>Destinataire</h2>
+    <div class="champs">
+        <div class="champ"><span>Nom</span><strong>{{ $colis->destinateur_nom }} {{ $colis->destinateur_prenom }}</strong></div>
+        <div class="champ"><span>Téléphone</span><strong>{{ $colis->destinateur_telephone }}</strong></div>
+        <div class="champ"><span>Email</span><strong>{{ $colis->destinateur_email }}</strong></div>
+        <div class="champ"><span>Agence réception</span><strong>{{ $colis->AgenceTransfert->nom ?? 'N/A' }} ({{ $colis->AgenceTransfert->pays ?? 'N/A' }})</strong></div>
     </div>
 
-    {{-- Section Destinateur --}}
-    <div class="section-title">Destinateur</div>
-    <div class="info-pair">
-        <div class="label">Nom : {{ $colis->destinateur_nom }} {{ $colis->destinateur_prenom }}</div>
-        <div class="label">Téléphone : {{ $colis->destinateur_telephone }}</div>
-    </div>
-    <div class="info-pair">
-        <div class="label">Email : {{ $colis->destinateur_email }}</div>
-        <div class="label">Agence réception : {{ $colis->AgenceTransfert->nom ?? 'N/A' }} ({{ $colis->AgenceTransfert->pays ?? 'N/A' }})</div>
-    </div>
-
-    {{-- Section Expéditeur --}}
-    <div class="section-title">Expéditeur</div>
-    <div class="info-pair">
-        <div class="label">Nom : {{ $colis->client->name }} {{ $colis->client->prenom }}</div>
-        <div class="label">Téléphone : {{ $colis->client->telephone }}</div>
-    </div>
-    <div class="info-pair">
-        <div class="label">Email : {{ $colis->client->email }}</div>
-        <div class="label">
-            Agence :
-            @foreach($colis->client->agences as $agence)
-                {{ $agence->nom ?? 'N/A' }} ({{ $agence->pays ?? 'N/A' }})
-            @endforeach
+    <h2>Expéditeur</h2>
+    <div class="champs">
+        <div class="champ"><span>Nom</span><strong>{{ $colis->client->name }} {{ $colis->client->prenom }}</strong></div>
+        <div class="champ"><span>Téléphone</span><strong>{{ $colis->client->telephone }}</strong></div>
+        <div class="champ"><span>Email</span><strong>{{ $colis->client->email }}</strong></div>
+        <div class="champ">
+            <span>Agence</span>
+            <strong>
+                @foreach($colis->client->agences as $agence)
+                    {{ $agence->nom ?? 'N/A' }} ({{ $agence->pays ?? 'N/A' }})
+                @endforeach
+            </strong>
         </div>
     </div>
 
-    {{-- Section Signature --}}
-    <div class="section-title">Signatures</div>
-    {{-- <div class="row signature-zone">
-        <div class="col-md-3">
-             <p class="mb-1">Client</p>
-             <div class="signature-line">Signature</div>
+    <h2>Signatures</h2>
+    <div class="signatures">
+        <div>
+            <strong>Client</strong>
+            <div class="ligne">Signature</div>
         </div>
-        <div class="col-md-3">
-             <p class="mb-1">Caissier</p>
-             {{ Auth::user()->name }} {{ Auth::user()->prenom }}
-             <div class="signature-line">Signature</div>
-        </div>
-    </div> --}}
-    <div class="row signature-zone">
-        <div class="col-6 text-center">
-            <p class="mb-2"><strong>Client</strong></p>
-            <div style="height: 40px;"></div> <!-- espace pour signature -->
-            <div class="signature-line">Signature</div>
-        </div>
-
-        <div class="col-6 text-center">
-            <p class="mb-2"><strong>Caissier</strong></p>
-            
-            <div style="height: 40px;"></div>
-            <div class="signature-line"><p>{{ auth()->user()->name }} {{ auth()->user()->prenom }}</p></div>
+        <div>
+            <strong>Caissier</strong>
+            <div class="ligne">{{ auth()->user()->name }} {{ auth()->user()->prenom }}</div>
         </div>
     </div>
-    @php
-        $agence = auth()->user()->agences->first();
-    @endphp
+    <p class="date">{{ auth()->user()->agences->first()->ville ?? 'Ville inconnue' }}, le {{ now()->format('d/m/Y à H:i') }}</p>
 
-    <p class="mt-2 text-end">
-        {{ $agence->ville ?? 'Ville inconnue' }},
-        le {{ now()->format('d/m/Y à H:i') }}
-    </p>
-
-    <div class="row">
-        <div class="col-md-3">
-            <h6 class="fw-bold text-primary">RDC - Kinshasa</h6>
+    <footer>
+        <div>
+            <h3>RDC - Kinshasa</h3>
             <p>
                 📍 33 Av Force publique, Direction<br>
                 Gambela C/ KASA VUBU<br>
-                ☎️ +243 893 330 999 / +243 812 715 826
+                ☎️ +243 893 330 999 / +243 812 715 826<br>
+                ✉️ britainlukombo61@gmail.com
             </p>
-            
         </div>
-        <div class="col-md-3">
-            <h6 class="fw-bold text-success">Bénin - Cotonou</h6>
+        <div>
+            <h3>Bénin - Cotonou</h3>
             <p>
                 Chez Patrick ETINA<br>
-                📍 Situé en face Nouvelle Pharmacie ADECHINA<br>
+                📍 Sikécodji, von Clinique Cooperative<br>
                 ☎️ +229 019 696 4338<br>
                 ✉️ patricketina20@gmail.com
             </p>
         </div>
-    </div>
-    {{-- <p class="small text-center">Envoyez vos colis par tout en RD Congo en toute sécurité et honnêteté</p> --}}
+    </footer>
+</div>
 
-
-    {{-- Boutons --}}
-    <div class="text-center no-print mt-5">
-        <button class="btn btn-primary" onclick="window.print()">Imprimer</button>
-        <a href="{{ url()->previous() }}" class="btn btn-secondary">Retour</a>
-    </div>
+<div class="actions no-print">
+    <button class="btn btn-primary" onclick="window.print()">Imprimer</button>
+    <a href="{{ url()->previous() }}" class="btn">Retour</a>
+</div>
 
 </body>
 </html>

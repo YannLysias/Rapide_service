@@ -20,8 +20,8 @@ class GroupageController extends Controller
 
         $colisDisponibles = Colis::where('statut', 'en_attente')
             ->whereRaw('NOT EXISTS (
-                SELECT 1 
-                FROM groupages 
+                SELECT 1
+                FROM groupages
                 WHERE JSON_CONTAINS(groupages.colis_ids, CONCAT(\'"\', colis.code_colis, \'"\'))
             )')
             ->get();
@@ -39,8 +39,8 @@ class GroupageController extends Controller
     {
         $colis = Colis::where('statut', 'en_attente')
         ->whereRaw('NOT EXISTS (
-            SELECT 1 
-            FROM groupages 
+            SELECT 1
+            FROM groupages
             WHERE JSON_CONTAINS(groupages.colis_ids, CONCAT(\'"\', colis.code_colis, \'"\'))
         )')
         ->get();
@@ -87,7 +87,7 @@ class GroupageController extends Controller
         $groupage = Groupage::findOrFail($id);
         $colis = Colis::whereIn('code_colis', $groupage->colis_ids)->get();
         return view('groupage.show_groupage', compact('groupage', 'colis'));
-        
+
     }
 
     /**
@@ -117,9 +117,13 @@ class GroupageController extends Controller
         return redirect()->route('groupage.index')->with('success', 'Groupage supprimé avec succès.');
     }
 
-    public function updateStatut($id)
+    public function updateStatut(Request $request, $id)
     {
         $groupage = Groupage::findOrFail($id);
+
+        $groupage->vol = $request->vol;
+        $groupage->douanier = $request->douanier;
+
 
         // Déterminer le nouveau statut
         if ($groupage->statut === 'en_attente') {
@@ -129,18 +133,16 @@ class GroupageController extends Controller
         } else {
             return back()->with('error', 'Le groupage est déjà arrivé.');
         }
+        $groupage->save();
 
-        // Mettre à jour le groupage
-        $groupage->update([
-            'statut' => $nouveauStatut,
-            'vol' => $groupage->vol,
-        ]);
+            // Mettre à jour les colis seulement si statut change
+            if ($groupage->statut === 'en_cours' || $groupage->statut === 'arrivé') {
+                Colis::whereIn('code_colis', $groupage->colis_ids)
+                    ->update(['statut' => $groupage->statut]);
+            }
 
-        // Mettre à jour les colis avec le même statut
-        Colis::whereIn('code_colis', $groupage->colis_ids)
-            ->update(['statut' => $nouveauStatut]);
+        return back()->with('success', 'Mise à jour effectuée.');
 
-        return back()->with('success', 'Statut mis à jour.');
     }
 
     public function supprimerColisGrouper($groupageId, $codeColis)
@@ -162,8 +164,8 @@ class GroupageController extends Controller
         ]);
 
         return back()->with('success', 'Colis supprimé du groupage avec succès.');
-    }  
-    
+    }
+
     public function ajouterColis(Request $request, $id)
     {
         $request->validate([

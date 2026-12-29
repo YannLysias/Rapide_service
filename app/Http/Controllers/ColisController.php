@@ -19,25 +19,27 @@ class ColisController extends Controller
      */
     public function index()
     {
+
         $user = Auth::user();
 
         if ($user->role === 'Secretaire') {
 
-            // récupérer les agences de l'utilisateur
-            $agences = $user->agences->pluck('id');
+            // 1. agences du user connecté
+            $agencesIds = $user->agences()->pluck('agence_transfert_id');
 
-            $colis = Colis::where(function ($query) use ($user, $agences) {
+            // 2. récupérer les users qui appartiennent à ces agences
+            $usersIds = \App\Models\User::whereHas('agences', function ($query) use ($agencesIds) {
+                $query->whereIn('agence_transfert_id', $agencesIds);
+            })->pluck('id');
 
-                        $query->where('user_id', $user->id)
-                            ->orWhereIn('agence_transfert_id', $agences);
-
-                    })
-                    ->orderBy('created_at', 'desc')
-                    ->get();
+            // 3. récupérer les colis de ces users
+            $colis = \App\Models\Colis::whereIn('user_id', $usersIds)
+                        ->latest()
+                        ->get();
 
         } else {
 
-            $colis = Colis::orderBy('created_at', 'desc')->get();
+            $colis = \App\Models\Colis::latest()->get();
 
         }
 
@@ -86,7 +88,7 @@ class ColisController extends Controller
         // if($inspections->fails()){
         //     dd($inspections->errors());
         // }
-        
+
         $request->validate([
             'client_id' => 'required|exists:users,id',
             'agence_transfert_id' => 'required|exists:agences_transfert,id',
